@@ -1,0 +1,100 @@
+[TM01] Blank value in the middle of a run: PASS
+    expected: states OK, INVALID, ALARM; 1 event (OK->ALARM); INVALID note 'value missing'
+    observed: states=['OK', 'INVALID', 'ALARM']; events=1; notes=['value missing']
+    evidence: input/synthetic/tests/TM01.csv
+
+[TM02] Blank threshold: PASS
+    expected: states OK, INVALID, ALARM; 1 event; note 'threshold missing'
+    observed: states=['OK', 'INVALID', 'ALARM']; events=1; notes=['threshold missing']
+    evidence: input/synthetic/tests/TM02.csv
+
+[TM03] Blank sensor: PASS
+    expected: states OK, INVALID, ALARM; 1 event; note 'unknown sensor'
+    observed: states=['OK', 'INVALID', 'ALARM']; events=1; notes=["unknown sensor ''"]
+    evidence: input/synthetic/tests/TM03.csv
+
+[TM04] Blank sample_id: FAIL
+    expected: INVALID with note about sample_id (spec: sample_id must be non-empty)
+    observed: states=['ALARM']; events=0; notes=[]
+    evidence: input/synthetic/tests/TM04.csv
+
+[TM05] Blank timestamp: FAIL
+    expected: INVALID with note about timestamp (spec: timestamp must be ISO 8601 UTC)
+    observed: states=['ALARM']; events=0; notes=[]
+    evidence: input/synthetic/tests/TM05.csv
+
+[TM06] Short row (trailing fields absent): PASS
+    expected: INVALID 'value missing' (absent fields read as blank, not as errors)
+    observed: states=['INVALID']; events=0; notes=['value missing']
+    evidence: input/synthetic/tests/TM06.csv
+
+[TM07] Whitespace-only value: PASS
+    expected: INVALID 'value missing' (spaces are trimmed to blank)
+    observed: states=['INVALID']; events=0; notes=['value missing']
+    evidence: input/synthetic/tests/TM07.csv
+
+[TO01] Value below range (-1): PASS
+    expected: INVALID 'value -1 outside 0-100'
+    observed: states=['INVALID']; events=0; notes=['value -1 outside 0-100']
+    evidence: input/synthetic/tests/TO01.csv
+
+[TO02] Value above range (101): PASS
+    expected: INVALID 'value 101 outside 0-100'
+    observed: states=['INVALID']; events=0; notes=['value 101 outside 0-100']
+    evidence: input/synthetic/tests/TO02.csv
+
+[TO03] Threshold above range (101): PASS
+    expected: INVALID 'threshold 101 outside 0-100'
+    observed: states=['INVALID']; events=0; notes=['threshold 101 outside 0-100']
+    evidence: input/synthetic/tests/TO03.csv
+
+[TO04] Lower boundary: value 0, threshold 0: PASS
+    expected: Valid; AT_LIMIT (0 is inside the range and equals the threshold)
+    observed: states=['AT_LIMIT']; events=0; notes=[]
+    evidence: input/synthetic/tests/TO04.csv
+
+[TO05] Upper boundary: value 100, threshold 100: PASS
+    expected: Valid; AT_LIMIT (100 is inside the range and equals the threshold)
+    observed: states=['AT_LIMIT']; events=0; notes=[]
+    evidence: input/synthetic/tests/TO05.csv
+
+[TO06] Upper boundary: value 100 above threshold 99: PASS
+    expected: Valid; ALARM (value 100 is inside the range and above threshold 99)
+    observed: states=['ALARM']; events=0; notes=[]
+    evidence: input/synthetic/tests/TO06.csv
+
+[TO07] Non-integer value (4.5): PASS
+    expected: INVALID 'value not an integer: '4.5''
+    observed: states=['INVALID']; events=0; notes=["value not an integer: '4.5'"]
+    evidence: input/synthetic/tests/TO07.csv
+
+[TO08] Non-numeric value (abc): PASS
+    expected: INVALID 'value not an integer: 'abc''
+    observed: states=['INVALID']; events=0; notes=["value not an integer: 'abc'"]
+    evidence: input/synthetic/tests/TO08.csv
+
+[TO09] Unknown sensor (pressure): PASS
+    expected: INVALID 'unknown sensor 'pressure''
+    observed: states=['INVALID']; events=0; notes=["unknown sensor 'pressure'"]
+    evidence: input/synthetic/tests/TO09.csv
+
+[TF01] Empty file (0 bytes): PASS
+    expected: ValueError containing 'no header row'
+    observed: ValueError: empty input: no header row
+    evidence: input/synthetic/tests/TF01.csv
+
+[TF02] Header only, no data rows: PASS
+    expected: ValueError containing 'no data rows'
+    observed: ValueError: no data rows after header
+    evidence: input/synthetic/tests/TF02.csv
+
+[TF03] Header with value and threshold swapped: PASS
+    expected: ValueError containing 'header mismatch'
+    observed: ValueError: header mismatch: expected ['sample_id', 'timestamp', 'sensor', 'value', 'threshold', 'status'], got ['sample_id', 'timestamp', 'sensor', 'threshold', 'value', 'status']
+    evidence: input/synthetic/tests/TF03.csv
+
+[TR01] Full practice file (24 rows) has no false rejections: PASS
+    expected: OK=11 AT_LIMIT=0 ALARM=13 INVALID=0
+    observed: OK=11 AT_LIMIT=0 ALARM=13 INVALID=0; 13 events
+    evidence: input/original/practice-data.csv
+
